@@ -1,0 +1,142 @@
+import pygame
+
+pygame.init()
+
+WIDTH, HEIGHT = 640, 480
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+clock = pygame.time.Clock()
+
+# ---------------------------
+# VARIABLES
+
+boat_x = 100
+boat_speed = 2
+
+bob = 0
+bob_speed = 1
+
+pulse = 0
+pulse_speed = 1
+
+wave_offset = 0
+sky_blue = 235
+frame_count = 0
+
+
+# ---------------------------
+running = True
+while running:
+
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+    # ---------------------------
+    # UPDATES
+
+    #water bobbing
+    bob += bob_speed
+    if bob > 5 or bob < -5:
+        bob_speed *= -1
+
+    #sun pulsing
+    pulse += pulse_speed
+    if pulse > 5 or pulse < -5:
+        pulse_speed *= -1
+
+    #boat movement
+    boat_x += boat_speed
+    if boat_x >= 270 or boat_x <= 0:
+        boat_speed *= -1
+
+    #sky color cycle
+    frame_count += 1
+    if frame_count % 200 == 0:
+        sky_blue -= 5
+        if sky_blue < 150:
+            sky_blue = 235
+
+    wave_offset += 1
+
+    # ---------------------------
+    # DRAWING
+
+    screen.fill((135, 200, sky_blue))
+
+    #sun
+    pygame.draw.circle(screen, (255, 240, 150), (90, 80), 60 + int(pulse))
+    pygame.draw.circle(screen, (255, 223, 100), (90, 80), 45)
+    pygame.draw.circle(screen, (255, 240, 170), (90, 80), 30)
+
+    #clouds
+    cx = 200
+    for _ in range(3):
+        pygame.draw.circle(screen, (255,255,255), (cx, 90), 25)
+        pygame.draw.circle(screen, (255,255,255), (cx+25, 80), 30)
+        pygame.draw.circle(screen, (255,255,255), (cx+50, 90), 25)
+        cx += 150
+
+    #water
+    pygame.draw.rect(screen, (14, 135, 204), (0, 420, WIDTH, 60))
+
+    #waves
+    for x in range(0, WIDTH, 20):
+        pygame.draw.circle(screen, (220, 245, 255), (x + wave_offset % 20, 430), 3)
+    
+    #trees
+
+    pygame.draw.rect(screen, (80, 180, 80), (0, 380, WIDTH, 40))
+    tx = 50
+    for _ in range(5):
+        pygame.draw.rect(screen, (101, 67, 33), (tx, 360, 10, 40))
+        pygame.draw.circle(screen, (50, 140, 60), (tx+5, 350), 20)
+        pygame.draw.circle(screen, (50, 140, 60), (tx-5, 360), 15)
+        pygame.draw.circle(screen, (50, 140, 60), (tx+15, 360), 15)
+        tx += 60
+
+    #island and rocks
+    pygame.draw.circle(screen, (194, 178, 128), (500, 467), 130)
+    pygame.draw.rect(screen, (194, 178, 128), (470, 340, 300, 200))
+
+    pygame.draw.circle(screen, (127, 131, 134), (570, 530), 120)
+    pygame.draw.circle(screen, (127, 131, 134), (620, 430), 60)
+
+    #bush
+    pygame.draw.circle(screen, (65, 104, 74), (615, 453), 30)
+    pygame.draw.circle(screen, (65, 104, 74), (555, 453), 30)
+    pygame.draw.circle(screen, (65, 104, 74), (616, 424), 30)
+    pygame.draw.circle(screen, (65, 104, 74), (591, 450), 30)
+
+    
+
+    #boat
+    boat_y = 400 + bob
+
+    pygame.draw.polygon(screen, (101, 67, 33), [
+        (boat_x, boat_y),
+        (boat_x + 120, boat_y),
+        (boat_x + 100, boat_y + 35),
+        (boat_x + 20, boat_y + 35)
+    ])
+
+    pygame.draw.rect(screen, (120, 80, 40), (boat_x + 58, boat_y - 80, 6, 80))
+
+    pygame.draw.polygon(screen, (245, 245, 235), [
+        (boat_x + 60, boat_y - 75),
+        (boat_x + 60, boat_y),
+        (boat_x + 110, boat_y - 15)
+    ])
+
+    pygame.draw.polygon(screen, (220, 40, 40), [
+        (boat_x + 60, boat_y - 80),
+        (boat_x + 80, boat_y - 75),
+        (boat_x + 60, boat_y - 70)
+    ])
+
+    pygame.draw.circle(screen, (180, 220, 255), (int(boat_x + 45), int(boat_y + 20)), 6)
+    pygame.draw.circle(screen, (180, 220, 255), (int(boat_x + 75), int(boat_y + 20)), 6)
+
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
